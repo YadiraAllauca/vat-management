@@ -46,7 +46,8 @@ svg {
   height: 20px;
   flex-shrink: 0;
 }
-button {
+button,
+a.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
