@@ -43,7 +43,6 @@ const paths: Record<string, string> = {
   download: '<path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
   receipt: '<path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 7h6M9 11h6M9 15h3"/>',
-  mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.8 7.2 7.1 5.2a2 2 0 0 0 2.2 0l7.1-5.2"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   shield:
     '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/>',
@@ -56,8 +55,6 @@ const paths: Record<string, string> = {
   chart: '<path d="M4 3v18h17M8 16v-5M13 16V6M18 16v-8"/>',
   chevron: '<path d="m9 5 7 7-7 7"/>',
   home: '<path d="m3.5 11 8.5-7.5 8.5 7.5"/><path d="M6 9.5V20h12V9.5"/>',
-  puzzle:
-    '<path fill="currentColor" stroke="none" d="M7 4h2.2a2.8 2.8 0 0 1 5.6 0H17a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-2.2a2.8 2.8 0 0 0 0-5.6V7a3 3 0 0 1 3-3z"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
   settings:
     '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.3"/><circle cx="10" cy="17" r="2.3"/>',
@@ -118,14 +115,13 @@ let query = "";
 let page = 1;
 // How many invoices one page of the records table shows.
 const PAGE_SIZE = 20;
-let view: "records" | "backup" | "recurring" | "summary" | "email" =
-  "records";
+let view: "records" | "backup" | "recurring" | "summary" = "records";
 let year = currentYear();
 let pending: Invoice[] = [];
 let pendingOverrides: Overrides = {};
 let busy = false;
 const app = document.querySelector<HTMLDivElement>("#app")!;
-app.innerHTML = `<div class="shell"><aside class="sidebar"><a class="brand" href="/" aria-label="Lila, inicio"><span class="brand-mark">l<span>•</span></span><span>lila<span class="brand-sub">TUS CUENTAS, EN CALMA</span></span></a><button class="nav-item" id="home-nav">${icon("home")} Inicio</button><button class="nav-item" id="summary-nav">${icon("chart")} Resumen anual</button><div class="months-heading"><span>CARPETAS MENSUALES</span></div><nav id="months" aria-label="Carpetas mensuales"></nav><button class="nav-item add-month" id="add-month">${icon("plus")} Abrir un mes</button><div class="nav-bottom"><button class="nav-item" id="recurring-nav">${icon("settings")} Configuración</button><button class="nav-item" id="backup-nav">${icon("shield")} Copias de seguridad</button><button class="nav-item nav-extension" id="email-nav"><span class="nav-badge">${icon("puzzle")}</span>Gastos por correo</button></div></aside><main><header class="topbar"><div class="breadcrumb">Mi espacio <span>/</span> <strong id="crumb">Mis facturas</strong></div><span class="device-status"><i></i> Guardado en este dispositivo</span></header><div id="setup-banner" class="setup-banner" hidden>${icon("info")}<p><strong>Falta tu cédula.</strong> Sin ella, Lila no puede saber qué facturas van como gasto personal y cuáles aplican IVA.</p><button class="button secondary" id="setup-go">Configurarla ahora</button></div><div id="content"></div><footer class="main-footer"><span>Hecho para que tus cuentas sean más simples.</span><span>Lila <span class="footer-dot">✦</span> Tu espacio de claridad</span></footer></main></div><div id="dropzone" class="dropzone" aria-hidden="true"><div class="dropzone-card">${icon("upload")}<strong>Suelta tu archivo aquí</strong><span>.txt informe del SRI · .json copia de seguridad</span></div></div><div id="month-menu" role="menu" hidden></div><dialog id="modal"></dialog><div id="toast" role="status" aria-live="polite"></div><input type="file" id="report-file" accept=".txt,text/plain" hidden><input type="file" id="backup-file" accept=".json,application/json" hidden>`;
+app.innerHTML = `<div class="shell"><aside class="sidebar"><a class="brand" href="/" aria-label="Lila, inicio"><span class="brand-mark">l<span>•</span></span><span>lila<span class="brand-sub">TUS CUENTAS, EN CALMA</span></span></a><button class="nav-item" id="home-nav">${icon("home")} Inicio</button><button class="nav-item" id="summary-nav">${icon("chart")} Resumen anual</button><div class="months-heading"><span>CARPETAS MENSUALES</span></div><nav id="months" aria-label="Carpetas mensuales"></nav><button class="nav-item add-month" id="add-month">${icon("plus")} Abrir un mes</button><div class="nav-bottom"><button class="nav-item" id="recurring-nav">${icon("settings")} Configuración</button><button class="nav-item" id="backup-nav">${icon("shield")} Copias de seguridad</button></div></aside><main><header class="topbar"><div class="breadcrumb">Mi espacio <span>/</span> <strong id="crumb">Mis facturas</strong></div><span class="device-status"><i></i> Guardado en este dispositivo</span></header><div id="setup-banner" class="setup-banner" hidden>${icon("info")}<p><strong>Falta tu cédula.</strong> Sin ella, Lila no puede saber qué facturas van como gasto personal y cuáles aplican IVA.</p><button class="button secondary" id="setup-go">Configurarla ahora</button></div><div id="content"></div><footer class="main-footer"><span>Hecho para que tus cuentas sean más simples.</span><span>Lila <span class="footer-dot">✦</span> Tu espacio de claridad</span></footer></main></div><div id="dropzone" class="dropzone" aria-hidden="true"><div class="dropzone-card">${icon("upload")}<strong>Suelta tu archivo aquí</strong><span>.txt informe del SRI · .json copia de seguridad</span></div></div><div id="month-menu" role="menu" hidden></div><dialog id="modal"></dialog><div id="toast" role="status" aria-live="polite"></div><input type="file" id="report-file" accept=".txt,text/plain" hidden><input type="file" id="backup-file" accept=".json,application/json" hidden>`;
 const content = document.querySelector<HTMLDivElement>("#content")!;
 const modal = document.querySelector<HTMLDialogElement>("#modal")!;
 function toast(message: string, error = false) {
@@ -216,22 +212,17 @@ function render() {
   document
     .querySelector("#recurring-nav")!
     .classList.toggle("active", view === "recurring");
-  document
-    .querySelector("#email-nav")!
-    .classList.toggle("active", view === "email");
   document.querySelector("#crumb")!.textContent = {
     records: "Mis facturas",
     backup: "Copias de seguridad",
     recurring: "Configuración",
     summary: "Resumen anual",
-    email: "Gastos por correo",
   }[view];
   if (view === "summary")
     return renderSummaryPage(summaryUI(), records, year, overrides);
   if (view === "recurring")
     return renderRecurringPage(recurringUI(), templates, identity);
   if (view === "backup") return renderBackup();
-  if (view === "email") return renderEmail();
   const current = records.filter((r) => r.month === month);
   const period = monthTotals(records, month, overrides);
   const monthTotal = current.reduce((sum, r) => sum + r.cents, 0);
@@ -694,9 +685,6 @@ async function exportBackup() {
     toast(readableError(e), true);
   }
 }
-const GMAIL_URL = "https://mail.google.com/mail/u/0/#inbox";
-const extensionVersion = () =>
-  document.documentElement.dataset.lilaExtension ?? null;
 const asIdentity = (cedula: unknown) =>
   typeof cedula === "string" && /^\d{10}$/.test(cedula)
     ? { cedula, ruc: `${cedula}001` }
@@ -705,14 +693,9 @@ const asIdentity = (cedula: unknown) =>
 function rememberIdentity(next: { cedula: string; ruc: string }) {
   identity = next;
   void writeSetting("identity", { cedula: next.cedula });
-  extensionCedula = next.cedula;
-  document.dispatchEvent(
-    new CustomEvent("lila:extension-identity", { detail: next }),
-  );
 }
 
 let identity: { cedula: string; ruc: string } | null = null;
-let extensionCedula = "";
 
 function knownIdentity() {
   const seen = new Map<string, number>();
@@ -727,25 +710,9 @@ function knownIdentity() {
 }
 
 function syncIdentity() {
-  if (identity?.cedula) {
-    if (extensionVersion() && extensionCedula !== identity.cedula)
-      document.dispatchEvent(
-        new CustomEvent("lila:extension-identity", { detail: identity }),
-      );
-    return;
-  }
+  if (identity?.cedula) return;
   const known = knownIdentity();
   if (known) rememberIdentity(known);
-}
-
-function renderEmail() {
-  const version = extensionVersion();
-  content.innerHTML = `<div class="page-heading"><div><h1>Gastos por correo<span class="heading-dot">.</span></h1><p>La extensión lee tus facturas en Gmail y te las trae aquí.</p></div></div><div class="email-card"><div class="email-main"><span class="dialog-icon">${icon("mail")}</span><h2>Extensión de Gmail</h2><div class="extension-state ${version ? "" : "off"}"><i></i>${version ? `Conectada en este navegador · versión ${escape(version)}` : "Sin conectar en este navegador"}</div>${
-    version
-      ? `<div class="card-actions"><a class="button secondary" id="open-gmail" href="${GMAIL_URL}" target="_blank" rel="noopener">${icon("mail")} Usar en Gmail</a></div>`
-      : `<p>Cárgala una vez en este navegador y recarga esta página: Lila la reconoce sola.</p><ol class="steps"><li>Abre <code>chrome://extensions</code> y activa el modo de desarrollador.</li><li>Pulsa «Cargar descomprimida» y elige la carpeta <code>extension/</code> del proyecto.</li></ol>`
-  }</div><div class="how"><h3>Cómo funciona</h3><ol class="flow"><li><strong>Abres Gmail.</strong> La extensión mira la bandeja y marca los correos que parecen facturas o pagos. Te avisa en una tarjeta, abajo a la derecha.</li><li><strong>Pulsas «Leer y extraer».</strong> Cada correo marcado se abre en una pestaña en segundo plano. Tu bandeja no se mueve de sitio.</li><li><strong>Lee cada factura.</strong> Primero el XML adjunto, que trae los campos exactos; si no hay, saca el texto del PDF y de ahí la clave de acceso, con la que deduce serie y fecha; en último caso, las etiquetas del propio correo.</li><li><strong>Revisas la lista.</strong> Verás lo que quedó completo, lo que ya habías enviado antes y, aparte, los correos a los que les faltaron datos y qué les falta.</li><li><strong>Las envías.</strong> Lila las guarda sola en el mes de cada factura y te lleva a ese mes. Las repetidas se omiten.</li></ol></div></div>`;
-  document.dispatchEvent(new Event("lila:extension-ping"));
 }
 
 content.addEventListener("submit", (event) => {
@@ -858,27 +825,6 @@ document.querySelector("#summary-nav")!.addEventListener("click", () => {
   view = "summary";
   render();
 });
-document.querySelector("#email-nav")!.addEventListener("click", () => {
-  view = "email";
-  render();
-});
-document.addEventListener("lila:extension-ready", (event) => {
-  const detail = (event as CustomEvent).detail as
-    | { cedula?: string; ruc?: string }
-    | undefined;
-  const fromExtension = detail?.cedula ?? "";
-  extensionCedula = fromExtension;
-  const changed = (identity?.cedula ?? "") !== fromExtension;
-  if (fromExtension && !identity?.cedula)
-    rememberIdentity({ cedula: fromExtension, ruc: `${fromExtension}001` });
-  syncIdentity();
-  if (changed || view === "email") render();
-});
-document.addEventListener("lila:extension-gone", () => {
-  if (view !== "email") return;
-  render();
-  toast("La extensión se recargó. Actualiza esta página para reconectarla.", true);
-});
 document
   .querySelector("#add-month")!
   .addEventListener("click", openMonthDialog);
@@ -891,52 +837,6 @@ for (const [id, backup] of [
     if (input.files?.[0]) void previewImport(input.files[0], backup);
     input.value = "";
   };
-document.addEventListener("lila:gmail-report", (event) => {
-  const detail = (event as CustomEvent).detail as { text?: unknown } | undefined;
-  if (typeof detail?.text !== "string" || !detail.text.trim()) return;
-  void importFromGmail(detail.text);
-});
-
-async function importFromGmail(text: string) {
-  if (busy) {
-    toast("Espera a que termine la operación en curso.", true);
-    return;
-  }
-  busy = true;
-  try {
-    const parsed = parseReport(text);
-    const unique = uniqueRecords(parsed.records, await allInvoices());
-    const saved = unique.records.map((r) => ({ ...r, id: crypto.randomUUID() }));
-    if (saved.length) await saveInvoices(saved, []);
-    [records, templates] = await Promise.all([allInvoices(), allRecurring()]);
-    if (saved.length)
-      selectMonth(
-        saved
-          .map((r) => r.month)
-          .sort()
-          .at(-1)!,
-      );
-    view = "records";
-    query = "";
-    category = "all";
-    page = 1;
-    render();
-
-    const notes = [
-      saved.length
-        ? `${saved.length} ${saved.length === 1 ? "registro guardado" : "registros guardados"} desde Gmail`
-        : "Nada nuevo desde Gmail: ya estaba todo registrado",
-    ];
-    if (unique.duplicates) notes.push(`${unique.duplicates} repetidos omitidos`);
-    if (parsed.errors.length)
-      notes.push(`${parsed.errors.length} sin datos válidos`);
-    toast(`${notes.join(" · ")}.`);
-  } catch (e) {
-    toast(readableError(e), true);
-  } finally {
-    busy = false;
-  }
-}
 const dropKinds: Record<string, "report" | "backup"> = {
   txt: "report",
   json: "backup",
@@ -1018,15 +918,7 @@ try {
   ]);
   [records, templates, overrides] = [saved[0], saved[1], saved[3]];
   identity = asIdentity((saved[2] as { cedula?: unknown } | undefined)?.cedula);
-  if (records.length)
-    selectMonth(
-      records
-        .map((r) => r.month)
-        .sort()
-        .at(-1)!,
-    );
   render();
-  document.dispatchEvent(new Event("lila:ready"));
 } catch (e) {
   content.innerHTML = `<div class="empty"><h1>No pudimos abrir tus datos</h1><p>Verifica que este navegador permita el almacenamiento local y vuelve a cargar la página.</p><p>${escape(readableError(e))}</p><button class="button primary" id="reload">Reintentar</button></div>`;
   document

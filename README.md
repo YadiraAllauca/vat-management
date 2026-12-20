@@ -38,7 +38,7 @@ Use the stable production URL for everyday work: IndexedDB belongs to each brows
 
 - Create, edit, and delete invoices with invoice number, emission month, category, description, and USD amount.
 - Delete a complete month from its own folder: the three-dot button in the sidebar opens the folder menu, and the confirmation states the month's name, record count, and total. This removes all categories regardless of active filters; other months are preserved, and deleting a month you are not currently viewing keeps you where you are. Empty months disappear from the folder list.
-- Monthly folders grouped into year folders in the sidebar, each year collapsible and showing its record count; the year holding the open month is marked. **Inicio** returns to the current month with filters and search cleared.
+- Lila always opens on the current month, so a new year starts in its own folder. Monthly folders grouped into year folders in the sidebar, each year collapsible and showing its record count; the year holding the open month is marked. **Inicio** returns to the current month with filters and search cleared.
 - Open any month from the folder header's **Cambiar de mes** or the sidebar's **Abrir un mes**, both opening the same picker: the twelve months of a year in Spanish, each showing how many invoices it holds, with year arrows and a shortcut to the current month. Months without invoices open empty.
 - The open folder states what it holds: its name, how many invoices it has, and their total.
 - Independent totals for all three categories, category filters, text search, and pagination.
@@ -53,15 +53,12 @@ Use the stable production URL for everyday work: IndexedDB belongs to each brows
 
 Lila stores one number: your 10-digit cédula, from which the RUC is derived by
 appending `001`. It decides how an invoice is classified when the document does
-not state a recipient, and it lets the Gmail extension tell your own invoices
-apart from everyone else's. Set it in **Configuración**; until it is set, a
+not state a recipient. Set it in **Configuración**; until it is set, a
 banner across every view says so.
 
 It is kept in the `settings` store of the same IndexedDB database, travels in
-backups, and is mirrored to the extension, which needs its own copy to work in
-Gmail while Lila is closed. Lila's copy wins when the two differ. Lila also
-learns it on its own: from the recipient of the invoices already imported, or
-from what the extension deduced in Gmail.
+backups. Lila also learns it on its own, from the recipient of the invoices
+already imported.
 
 ## Import rules
 
@@ -86,60 +83,6 @@ Open **Resumen anual** in the sidebar and pick a year. The table lists every mon
 ## Dragging files in
 
 Drop a file anywhere on the window to import it: `.txt` is read as an SRI received-invoice report and `.json` as a Lila backup. The records panel accepts reports and the **Recuperar una copia** card accepts backups; dropping the wrong kind on either reports the mismatch and imports nothing. Dropping more than one file at a time, or any other extension, is also refused. Every drop opens the same preview as the buttons, so nothing is saved before confirmation.
-
-## Invoices from Gmail
-
-`extension/` holds an optional Chrome extension that finds electronic invoices
-in Gmail and hands them to Lila. Nothing leaves the browser: no server, no
-OAuth, no Gmail API call. A panel appears in Gmail when the open mailbox holds
-likely invoices, on its own or when you click the extension's toolbar icon; **Leer y extraer** reads each candidate, and **Enviar a Lila**
-hands them over without taking you out of Gmail. The review happens in the
-Gmail panel, which lists every record before it is sent, so the app does not ask
-for the same confirmation twice; a dragged `.txt` report still opens the preview
-as before.
-
-The extension prefers the invoice's **XML attachment**, which carries every
-field exactly; failing that, it extracts the text of a **PDF attachment** using
-only the browser's own decompression; failing that, it rebuilds the record from
-the 49-digit SRI access key found in the message text, which yields the emission
-date, the issuer RUC, and the complete `SERIE_COMPROBANTE`; failing that, it
-reads labelled amounts from the text, in Spanish and English, including the
-wording banks use for debit alerts. Attachments are typed by their first bytes,
-not by filename. When a document states no VAT, the total is also taken as the
-amount excluding taxes. When a message does not state whose invoice it is, the
-record is filed as `GASTOS PERSONALES` with the total, under your national ID.
-An invoice whose issuer RUC is yours is one you issued, so it is listed and
-never filed as an expense. A record numbered with a bank reference rather than a
-comprobante series is not recognized as a duplicate of the monthly SRI report.
-It then writes the records in this app's own tab-separated report format, so
-`parseReport` performs the validation, the recipient-length classification, and
-the duplicate detection. Because the invoice number is the real one, a record
-imported from email is recognized as a duplicate when the monthly SRI report
-arrives later. Emails missing any required field are listed as incomplete and
-never sent; invoice numbers are not fabricated.
-
-Reading a RIDE took two corrections worth recording, both verified against real
-invoices: a PDF content stream usually ends with a newline before `endstream`,
-which makes `DecompressionStream` raise a trailing-junk error *after* it has
-already produced the whole text, so the output is read in chunks and kept; and
-the amounts of a RIDE are drawn *before* their labels (`34.99 VALOR TOTAL`),
-unlike an email body (`Total: $10.00`), so the document itself decides which
-side to read.
-
-**Gastos por correo** in the sidebar is the app side of it: it states whether
-the extension is connected in this browser, links straight to Gmail, explains
-each step of the flow, and otherwise lists what to do to load it. The two
-sides talk through document events, which only same-document code can dispatch:
-the extension marks `<html data-lila-extension>` and sends `lila:gmail-report`;
-the app answers with `lila:extension-ping` and `lila:extension-identity`. The
-extension cannot reach this app's database from Gmail, so sending leaves the
-report in the extension's own storage and the bridge inside a Lila page picks it
-up: within seconds if a tab is already open, otherwise the next time you open
-Lila. The queue survives closing Gmail and restarting the browser, and the panel
-says which of the two happened. A tab left open while the extension reloads says
-so instead of failing silently. See
-`extension/README.md` to install it and to fix the Gmail selectors when Google
-changes its markup.
 
 ## Recurring expenses
 
@@ -179,7 +122,7 @@ npm test
 npm run build
 ```
 
-Tests cover generated fictional reports, recipient classification, integer-cent totals, malformed rows, per-month duplicates, month, semester and yearly totals, backup validation and round trips, schema migration, recurring settings, monthly recurrence uniqueness, backup compatibility, transactional rollback, and actual IndexedDB operations using `fake-indexeddb`. For the Gmail extension they cover access-key decoding and its check digit, amount normalization, labels read on either side of their value, a whole RIDE through `parseReport`, PDF text recovered from a stream that ends in trailing junk, kerning that must not split words, English receipts, cédula validation, deducing the recipient without being told, and refusing an invoice you issued yourself. All test data is fictional.
+Tests cover generated fictional reports, recipient classification, integer-cent totals, malformed rows, per-month duplicates, month, semester and yearly totals, backup validation and round trips, schema migration, recurring settings, monthly recurrence uniqueness, backup compatibility, transactional rollback, and actual IndexedDB operations using `fake-indexeddb`. All test data is fictional.
 
 ## Project structure
 
@@ -190,7 +133,5 @@ Tests cover generated fictional reports, recipient classification, integer-cent 
 - `src/db.ts`: transactional IndexedDB persistence.
 - `src/style.css`: responsive lilac theme.
 - `tests/domain.test.ts`: data and persistence tests.
-- `tests/email.test.ts`: access-key decoding, amount parsing, and the email-to-report round trip.
-- `extension/`: optional Chrome extension that reads invoices from Gmail.
 
 Runtime dependencies: none. Development dependencies: TypeScript, Vite, and fake-indexeddb.

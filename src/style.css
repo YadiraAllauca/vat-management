@@ -238,25 +238,6 @@ a {
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
-.nav-extension {
-  gap: 11px;
-  padding: 9px 11px;
-}
-.nav-badge {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(150deg, #9470c9, #7a52b0);
-  color: white;
-  box-shadow: 0 2px 5px #7a52b033;
-  flex-shrink: 0;
-}
-.nav-item .nav-badge svg {
-  width: 16px;
-  height: 16px;
-}
 main {
   flex: 1;
   min-width: 0;
@@ -1219,19 +1200,6 @@ summary {
   .nav-bottom {
     display: contents;
   }
-  .nav-extension {
-    margin: 0;
-    padding: 6px 11px 6px 7px;
-  }
-  .nav-extension .nav-badge {
-    width: 22px;
-    height: 22px;
-    border-radius: 7px;
-  }
-  .nav-item .nav-badge svg {
-    width: 13px;
-    height: 13px;
-  }
   .add-month {
     margin-bottom: 0;
   }
@@ -2049,56 +2017,6 @@ form label {
   }
 }
 
-a.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-.extension-state {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 15px;
-  font-size: 11px;
-  font-weight: 550;
-  color: #6f9a85;
-}
-.extension-state i {
-  height: 7px;
-  width: 7px;
-  border-radius: 50%;
-  background: #88b59d;
-  flex-shrink: 0;
-}
-.extension-state.off {
-  color: #ad97bd;
-}
-.extension-state.off i {
-  background: #d9cfe4;
-}
-.card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.steps {
-  margin: 0 0 23px;
-  padding-left: 17px;
-  list-style: decimal;
-  color: #a293ae;
-  font-size: 12px;
-  line-height: 1.9;
-  max-width: 360px;
-}
-.steps code {
-  font-size: 11px;
-  color: #8a6da2;
-  background: #f4f0f9;
-  border-radius: 4px;
-  padding: 1px 5px;
-}
-
 .id-field {
   display: block;
   margin-bottom: 14px;
@@ -2145,115 +2063,6 @@ a.button {
   color: #6b4d85;
 }
 
-.email-card {
-  display: grid;
-  grid-template-columns: minmax(0, 350px) minmax(0, 1fr);
-  gap: 52px;
-  align-items: start;
-}
-.email-main {
-  background: linear-gradient(158deg, #f2ebfb, #f9f6fd 72%);
-  border: 1px solid #e8dff4;
-  border-radius: 16px;
-  padding: 26px 26px 28px;
-}
-.email-main .dialog-icon {
-  background: linear-gradient(150deg, #9470c9, #7a52b0);
-  color: white;
-  box-shadow: 0 4px 10px #7a52b02e;
-}
-.email-main .steps {
-  margin-bottom: 0;
-  color: #8b7f9c;
-}
-.email-main h2 {
-  margin-bottom: 12px;
-}
-.email-main .extension-state {
-  background: white;
-  border: 1px solid #e7ddf4;
-  border-radius: 999px;
-  padding: 7px 13px;
-  margin-bottom: 18px;
-  width: fit-content;
-}
-.email-main .card-actions {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-}
-.email-main > p {
-  color: #7d7189;
-  font-size: 12px;
-  line-height: 1.7;
-  margin-bottom: 16px;
-}
-.email-main .steps code {
-  background: #ffffffc4;
-}
-.how h3 {
-  font-size: 15px;
-  font-weight: 650;
-  margin-bottom: 20px;
-}
-.flow {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  counter-reset: paso;
-  max-width: 62ch;
-}
-.flow li {
-  position: relative;
-  counter-increment: paso;
-  padding: 0 0 22px 40px;
-  color: #8e85a0;
-  font-size: 12px;
-  line-height: 1.8;
-}
-.flow li::before {
-  content: counter(paso);
-  position: absolute;
-  left: 0;
-  top: -1px;
-  width: 25px;
-  height: 25px;
-  border-radius: 50%;
-  background: white;
-  border: 1px solid #e4daf3;
-  color: #8a6da2;
-  font-size: 11px;
-  font-weight: 650;
-  display: grid;
-  place-items: center;
-}
-.flow li::after {
-  content: "";
-  position: absolute;
-  left: 12px;
-  top: 29px;
-  bottom: 4px;
-  width: 1px;
-  background: linear-gradient(#e6ddf3, #ece7f3);
-}
-.flow li:last-child {
-  padding-bottom: 0;
-}
-.flow li:last-child::after {
-  display: none;
-}
-.flow strong {
-  display: block;
-  color: #4b4357;
-  font-weight: 600;
-  font-size: 12.5px;
-}
-@media (max-width: 900px) {
-  .email-card {
-    grid-template-columns: 1fr;
-    gap: 30px;
-  }
-}
 .setting-card {
   background: white;
   border: 1px solid #ebe7f1;
