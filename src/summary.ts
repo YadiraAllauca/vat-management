@@ -55,14 +55,14 @@ export function renderSummaryPage(
     const semester = summary.semesters[index];
     return `<tr class="summary-subtotal"><th scope="row"><span class="summary-period">${index === 0 ? "Primer" : "Segundo"} semestre</span><small>${titleCase(monthOnly(semester.months[0]))}–${monthOnly(semester.months[1])} ${year}</small></th>${cells(semester)}</tr>`;
   };
-  content.innerHTML = `<div class="page-heading"><div><h1>Resumen anual<span class="heading-dot">.</span></h1><p>Cada mes, cada semestre y el año completo.</p></div><div class="heading-actions"><label class="month-picker">Año <select id="summary-year" aria-label="Año del resumen">${years.map((y) => `<option value="${y}" ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select></label></div></div><section class="stats" aria-label="Totales del año ${year}">${categories
+  content.innerHTML = `<div class="page-heading"><div><h1>Resumen anual<span class="heading-dot">.</span></h1></div><div class="heading-actions"><label class="month-picker">Año <select id="summary-year" aria-label="Año del resumen">${years.map((y) => `<option value="${y}" ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select></label></div></div><section class="stats" aria-label="Totales del año ${year}">${categories
     .map(
       (c, i) =>
         `<article class="stat stat-${i} ${summary.annual.edited.includes(c) ? "stat-edited" : ""}"><div class="stat-top"><span class="stat-title"><strong>${labels[i]}</strong><small>${hints[i]}</small></span><span class="stat-icon">${icon(["receipt", "chart", "heart"][i])}</span></div><strong>${money(summary.annual.totals[c])}</strong><div class="stat-bottom"><span>${summary.annual.edited.includes(c) ? "Incluye totales editados" : summary.annual.count ? `${((n) => `${n} ${n === 1 ? "registro" : "registros"}`)(records.filter((r) => yearOf(r.month) === year && r.category === c).length)}` : "Sin registros"}</span></div></article>`,
     )
     .join(
       "",
-    )}</section><section class="records-panel"><div class="panel-heading"><div><h2>Mes a mes <span class="pill">${year}</span></h2><p>Los meses sin registros se muestran en cero.</p></div><div class="month-total"><span>Total del año</span><strong>${money(summary.annual.total)}</strong></div></div>${
+    )}</section><section class="records-panel"><div class="panel-heading"><div><h2>Mes a mes <span class="pill">${year}</span></h2></div><div class="month-total"><span>Total del año</span><strong>${money(summary.annual.total)}</strong></div></div>${
     hasData
       ? `<div class="table-scroll"><table class="summary-table"><thead><tr><th>MES</th>${categories.map((_, i) => `<th class="amount">${labels[i].toUpperCase()}</th>`).join("")}<th class="amount">TOTAL</th><th class="amount">REGISTROS</th></tr></thead><tbody>${summary.months
           .slice(0, 6)
@@ -77,7 +77,7 @@ export function renderSummaryPage(
               `<tr class="${m.count || m.total ? "" : "summary-empty"}"><th scope="row"><span class="summary-period">${titleCase(monthOnly(m.month))}</span>${m.edited.length ? `<small class="summary-edited">Total editado</small>` : ""}</th>${cells(m)}</tr>`,
           )
           .join("")}${semesterRow(1)}</tbody><tfoot><tr class="summary-annual"><th scope="row"><span class="summary-period">Total del año</span><small>Enero–diciembre ${year}</small></th>${cells(summary.annual)}</tr></tfoot></table></div>`
-      : `<div class="empty"><span class="empty-icon">${icon("chart")}</span><h3>Todavía no hay nada que sumar en ${year}</h3><p>Importa un informe o agrega registros en ese año<br>y aquí verás sus totales por mes, semestre y año.</p></div>`
+      : `<div class="empty"><span class="empty-icon">${icon("chart")}</span><h3>Todavía no hay nada que sumar en ${year}</h3><p>Importa un informe para ver aquí sus totales.</p></div>`
   }</section>`;
   content
     .querySelector<HTMLSelectElement>("#summary-year")!

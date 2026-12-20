@@ -2653,3 +2653,375 @@ button.calendar-icon:hover {
   box-shadow: 0 0 0 3px #efe7fa;
   color: #8660bb;
 }
+
+/* The date leaf: a calendar page whose top band takes the urgency colour. */
+.date-leaf {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-rows: 15px 1fr;
+  width: 44px;
+  height: 48px;
+  overflow: hidden;
+  border: 1px solid #e2d6f1;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 2px 6px #6b4a9114;
+  text-align: center;
+}
+.date-leaf small {
+  order: -1;
+  display: block;
+  background: #8660bb;
+  color: white;
+  font-size: 9.5px;
+  font-weight: 650;
+  line-height: 15px;
+}
+.date-leaf b {
+  align-self: center;
+  font-family: "Manrope", sans-serif;
+  font-size: 18px;
+  font-weight: 750;
+  color: #4d3a68;
+}
+.tone-near .date-leaf small {
+  background: #c58a2c;
+}
+.tone-late .date-leaf small {
+  background: #b6466b;
+}
+
+/* Configuración, in the manner of settings pages people already know:
+   one readable column, each section a titled list of rows, label on the
+   left and its control on the right. */
+.settings-page {
+  padding-top: 8px;
+}
+.settings-block {
+  margin-bottom: 36px;
+}
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.block-title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 650;
+  color: #2f2838;
+}
+.block-head .block-title {
+  margin: 0;
+}
+.settings-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid #ebe7f1;
+  border-radius: 12px;
+  background: white;
+  overflow: hidden;
+}
+.row-group {
+  display: contents;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 12px 20px;
+  border-top: 1px solid #f0edf4;
+}
+.settings-list > .setting-row:first-child {
+  border-top: 0;
+}
+.row-label {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.row-label strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2f2838;
+}
+.row-label small {
+  font-size: 12px;
+  color: #8c819a;
+}
+form label.row-label {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  font-size: inherit;
+}
+.row-control {
+  display: flex;
+  gap: 8px;
+}
+form .row-control input {
+  width: 180px;
+  font-variant-numeric: tabular-nums;
+}
+.row-empty {
+  font-size: 12.5px;
+  color: #7b7187;
+}
+
+.segmented {
+  display: flex;
+  padding: 3px;
+  border: 1px solid #e6e1ed;
+  border-radius: 9px;
+  background: #faf8fc;
+}
+form .segmented label {
+  margin: 0;
+  display: block;
+}
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.segmented span {
+  display: block;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #8c819a;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.segmented input:checked + span {
+  background: white;
+  color: #6b4a91;
+  box-shadow: 0 1px 3px #6b4a9126;
+}
+.segmented input:focus-visible + span,
+.switch-row input:focus-visible + .switch {
+  outline: 3px solid #b69bdc;
+  outline-offset: 2px;
+}
+form label.switch-row {
+  flex-direction: row;
+  margin: 0;
+  cursor: pointer;
+}
+.switch-row input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: #ddd5e8;
+  transition: background 0.15s;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 2px #2f283833;
+  transition: transform 0.15s;
+}
+.switch-row input:checked + .switch {
+  background: #8660bb;
+}
+.switch-row input:checked + .switch::after {
+  transform: translateX(14px);
+}
+
+/* Deadlines: the next one leads with its date leaf; the rest line up
+   under it, date in the same column. */
+.deadline-list .setting-row > :first-child {
+  width: 44px;
+  flex-shrink: 0;
+}
+.deadline-next {
+  background: #fbf8fe;
+}
+.deadline-next .row-label strong {
+  font-size: 14px;
+}
+.due-pill {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #efe7fa;
+  color: #6b4a91;
+  font-size: 12px;
+  font-weight: 650;
+}
+.tone-near .due-pill {
+  background: #fbefd9;
+  color: #8f5f14;
+}
+.tone-late .due-pill {
+  background: #fbe3ea;
+  color: #a13d5f;
+}
+.deadline-date {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: #6b4a91;
+  text-align: center;
+}
+.deadline-left {
+  font-size: 12px;
+  color: #8c819a;
+}
+
+.recurring-item .badge {
+  flex-shrink: 0;
+}
+.row-amount {
+  width: 112px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 650;
+  color: #2f2838;
+  font-variant-numeric: tabular-nums;
+}
+.row-amount small {
+  font-size: 11px;
+  font-weight: 500;
+  color: #8c819a;
+}
+.row-actions {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+/* The popup on opening Lila. */
+.alert-list {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.alert-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px 8px 8px;
+  border: 1px solid #eee8f5;
+  border-radius: 12px;
+  background: #fbf9fd;
+  text-align: left;
+}
+.alert-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.alert-text strong {
+  font-size: 13px;
+  font-weight: 650;
+  color: #2f2838;
+}
+.alert-text span {
+  font-size: 12px;
+  color: #6f6380;
+}
+.alert-list .tone-near .alert-text span {
+  color: #95651a;
+}
+.alert-list .tone-late .alert-text span {
+  color: #a13d5f;
+}
+.deadline-done {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px solid #e4ddec;
+  border-radius: 8px;
+  background: white;
+  color: #5d4a78;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.deadline-done:hover {
+  border-color: #c9b3e6;
+  color: #6b4a91;
+}
+.deadline-done svg {
+  width: 13px;
+  height: 13px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .segmented span,
+  .switch,
+  .switch::after {
+    transition: none;
+  }
+}
+@media (max-width: 760px) {
+  .setting-row {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+  #identity .row-control {
+    flex: 1 0 100%;
+  }
+  form #identity .row-control input,
+  #identity .row-control input {
+    flex: 1;
+    width: auto;
+  }
+  .recurring-item .row-label {
+    flex: 1 0 calc(100% - 140px);
+  }
+  .recurring-item .badge {
+    order: 3;
+  }
+  .recurring-item .row-actions {
+    order: 4;
+    margin-left: auto;
+  }
+  .recurring-item .row-amount {
+    width: auto;
+  }
+  .alert-list li {
+    flex-wrap: wrap;
+  }
+  .alert-text {
+    flex: 1 1 calc(100% - 60px);
+  }
+  .deadline-done {
+    margin-left: 56px;
+  }
+}
+.deadline-list .setting-row:not(.deadline-next) {
+  min-height: 48px;
+}
+form select.row-select {
+  width: auto;
+  min-width: 150px;
+  padding: 8px 32px 8px 12px;
+  font-size: 12.5px;
+}

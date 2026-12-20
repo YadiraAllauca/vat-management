@@ -33,10 +33,13 @@ import {
   type RecurringUI,
 } from "./recurring.ts";
 import { renderSummaryPage, currentYear } from "./summary.ts";
+import { asProfile, type TaxProfile } from "./deadlines.ts";
+import { alertsDialog, deadlinesPanel, dueAlerts, taxControls } from "./reminders.ts";
 
 const paths: Record<string, string> = {
   calendar:
     '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   dots: '<path d="M12 5h.01M12 12h.01M12 19h.01"/>',
   folder: '<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -222,14 +225,18 @@ function render() {
   }[view];
   if (view === "summary")
     return renderSummaryPage(summaryUI(), records, year, overrides);
-  if (view === "recurring")
-    return renderRecurringPage(recurringUI(), templates, identity);
+  if (view === "recurring") {
+    return renderRecurringPage(recurringUI(), templates, identity, {
+      profile: taxControls(taxProfile),
+      deadlines: deadlinesPanel({ icon, escape }, taxProfile, identity?.cedula, filed),
+    });
+  }
   if (view === "backup") return renderBackup();
   const current = records.filter((r) => r.month === month);
   const period = monthTotals(records, month, overrides);
   const monthTotal = current.reduce((sum, r) => sum + r.cents, 0);
   const pendingTemplates = pendingRecurring(templates, records, month);
-  content.innerHTML = `<section class="month-banner month-header"><div class="month-title"><button class="calendar-icon" id="change-month" title="Elegir un mes" aria-label="Elegir un mes">${icon("calendar")}</button><h1>${titleCase(monthName(month))}</h1></div><nav class="month-steps" aria-label="Navegar entre meses"><button class="button secondary" id="month-prev" aria-label="Ir a ${escape(monthName(shiftMonth(month, -1)))}"><span class="step-arrow">${icon("chevron")}</span>${titleCase(monthAlone(shiftMonth(month, -1)))}</button><button class="button secondary" id="month-next" aria-label="Ir a ${escape(monthName(shiftMonth(month, 1)))}">${titleCase(monthAlone(shiftMonth(month, 1)))}${icon("chevron")}</button></nav><div class="heading-actions"><button class="button secondary" id="import">${icon("upload")} Importar informe</button><button class="button primary" id="new">${icon("plus")} Nuevo registro</button></div></section><section class="stats" aria-label="Totales del mes">${categories.map((c, i) => `<article class="stat stat-${i} ${period.edited.includes(c) ? "stat-edited" : ""}"><div class="stat-top"><span class="stat-title"><strong>${statLabels[i]}</strong><small>${statHints[i]}</small></span><span class="stat-tools"><button type="button" class="icon-button stat-edit" data-edit-total="${c}" title="Editar total" aria-label="Editar el total de ${statLabels[i]} en ${escape(monthName(month))}">${icon("edit")}</button><span class="stat-icon">${icon(statIcons[i])}</span></span></div><strong>${money(period.totals[c])}</strong><div class="stat-bottom"><span>${period.edited.includes(c) ? `Total editado${current.filter((r) => r.category === c).length ? ` · ${registros(current.filter((r) => r.category === c).length)}` : ""}` : `${registros(current.filter((r) => r.category === c).length)}`}</span></div></article>`).join("")}</section><section class="records-panel" data-drop="report"><div class="panel-heading"><div><h2>Registros del mes <span class="pill">${current.length}</span></h2><p>Un lugar para todas tus facturas.</p></div><div class="month-total"><span>Total registrado</span><strong>${money(monthTotal)}</strong></div></div>${pendingTemplates.length ? `<div class="pending-recurring"><span class="pending-icon">${icon("receipt")}</span><strong>${pendingTemplates.length === 1 ? "1 recurrente por añadir" : `${pendingTemplates.length} recurrentes por añadir`}</strong><span class="pending-list">${pendingTemplates.map((t) => `<span class="pending-chip"><i class="chip-dot chip-dot-${categories.indexOf(t.category)}"></i>${escape(t.name)} <b>${money(t.cents)}</b></span>`).join("")}</span><button class="pending-add" id="apply-recurring">${icon("plus")} Añadir al mes</button></div>` : ""}<div class="table-toolbar"><div class="tabs" role="group" aria-label="Filtrar por categoría">${["all", ...categories].map((c, i) => `<button class="tab ${category === c ? "chosen" : ""}" data-category="${c}">${["Todos", "Aplicable IVA", "Sin IVA", "Personales"][i]}</button>`).join("")}</div><label class="search">${icon("search")}<input id="search" placeholder="Buscar factura o detalle…" aria-label="Buscar factura o detalle" value="${escape(query)}"></label></div><div id="table-content"></div></section>`;
+  content.innerHTML = `<section class="month-banner month-header"><div class="month-title"><button class="calendar-icon" id="change-month" title="Elegir un mes" aria-label="Elegir un mes">${icon("calendar")}</button><h1>${titleCase(monthName(month))}</h1></div><nav class="month-steps" aria-label="Navegar entre meses"><button class="button secondary" id="month-prev" aria-label="Ir a ${escape(monthName(shiftMonth(month, -1)))}"><span class="step-arrow">${icon("chevron")}</span>${titleCase(monthAlone(shiftMonth(month, -1)))}</button><button class="button secondary" id="month-next" aria-label="Ir a ${escape(monthName(shiftMonth(month, 1)))}">${titleCase(monthAlone(shiftMonth(month, 1)))}${icon("chevron")}</button></nav><div class="heading-actions"><button class="button secondary" id="import">${icon("upload")} Importar informe</button><button class="button primary" id="new">${icon("plus")} Nuevo registro</button></div></section><section class="stats" aria-label="Totales del mes">${categories.map((c, i) => `<article class="stat stat-${i} ${period.edited.includes(c) ? "stat-edited" : ""}"><div class="stat-top"><span class="stat-title"><strong>${statLabels[i]}</strong><small>${statHints[i]}</small></span><span class="stat-tools"><button type="button" class="icon-button stat-edit" data-edit-total="${c}" title="Editar total" aria-label="Editar el total de ${statLabels[i]} en ${escape(monthName(month))}">${icon("edit")}</button><span class="stat-icon">${icon(statIcons[i])}</span></span></div><strong>${money(period.totals[c])}</strong><div class="stat-bottom"><span>${period.edited.includes(c) ? `Total editado${current.filter((r) => r.category === c).length ? ` · ${registros(current.filter((r) => r.category === c).length)}` : ""}` : `${registros(current.filter((r) => r.category === c).length)}`}</span></div></article>`).join("")}</section><section class="records-panel" data-drop="report"><div class="panel-heading"><div><h2>Registros del mes <span class="pill">${current.length}</span></h2></div><div class="month-total"><span>Total registrado</span><strong>${money(monthTotal)}</strong></div></div>${pendingTemplates.length ? `<div class="pending-recurring"><span class="pending-icon">${icon("receipt")}</span><strong>${pendingTemplates.length === 1 ? "1 recurrente por añadir" : `${pendingTemplates.length} recurrentes por añadir`}</strong><span class="pending-list">${pendingTemplates.map((t) => `<span class="pending-chip"><i class="chip-dot chip-dot-${categories.indexOf(t.category)}"></i>${escape(t.name)} <b>${money(t.cents)}</b></span>`).join("")}</span><button class="pending-add" id="apply-recurring">${icon("plus")} Añadir al mes</button></div>` : ""}<div class="table-toolbar"><div class="tabs" role="group" aria-label="Filtrar por categoría">${["all", ...categories].map((c, i) => `<button class="tab ${category === c ? "chosen" : ""}" data-category="${c}">${["Todos", "Aplicable IVA", "Sin IVA", "Personales"][i]}</button>`).join("")}</div><label class="search">${icon("search")}<input id="search" placeholder="Buscar factura o detalle…" aria-label="Buscar factura o detalle" value="${escape(query)}"></label></div><div id="table-content"></div></section>`;
   renderTable();
   document.querySelector("#apply-recurring")?.addEventListener("click", () => {
     void applyRecurring(recurringUI(), month, monthName(month));
@@ -294,7 +301,7 @@ function editTotal(target: Invoice["category"]) {
   const recorded = totals(records.filter((r) => r.month === month))[target];
   const manual = overrides[key];
   showModal(
-    `<span class="dialog-icon">${icon(statIcons[index])}</span><h2>Editar total de ${statLabels[index]}</h2><p class="dialog-description">${escape(titleCase(monthName(month)))}</p><form id="total-form"><label>Total (USD)<input name="amount" type="text" inputmode="decimal" required placeholder="0.00" value="${((manual ?? recorded) / 100).toFixed(2)}"></label><div class="field-hint">${recordedHint(recorded)} Este total reemplaza esa suma en la tarjeta y en el resumen anual, y se guarda con tus copias de seguridad.</div><p class="form-error" role="alert"></p><div class="dialog-actions">${manual === undefined ? "" : `<button type="button" class="button secondary" id="clear-total">Volver al calculado</button>`}<button type="button" class="button secondary" id="cancel">Cancelar</button><button class="button primary" type="submit">${icon("check")} Guardar total</button></div></form>`,
+    `<span class="dialog-icon">${icon(statIcons[index])}</span><h2>Editar total de ${statLabels[index]}</h2><p class="dialog-description">${escape(titleCase(monthName(month)))}</p><form id="total-form"><label>Total (USD)<input name="amount" type="text" inputmode="decimal" required placeholder="0.00" value="${((manual ?? recorded) / 100).toFixed(2)}"></label><div class="field-hint">${recordedHint(recorded)} Este total la reemplaza.</div><p class="form-error" role="alert"></p><div class="dialog-actions">${manual === undefined ? "" : `<button type="button" class="button secondary" id="clear-total">Volver al calculado</button>`}<button type="button" class="button secondary" id="cancel">Cancelar</button><button class="button primary" type="submit">${icon("check")} Guardar total</button></div></form>`,
   );
   document
     .querySelector("#cancel")!
@@ -372,7 +379,7 @@ function renderTable() {
 }
 function editRecord(record?: Invoice) {
   showModal(
-    `<span class="dialog-icon">${icon("receipt")}</span><h2>${record ? "Editar registro" : "Un nuevo registro"}</h2><p class="dialog-description">Los pequeños detalles hacen las cuentas claras.</p><form id="record-form"><label>Número de factura<input name="number" required maxlength="100" placeholder="001-001-000000001" value="${escape(record?.number ?? "")}"></label><div class="form-row"><label>Mes de emisión<input type="month" name="month" required value="${record?.month ?? month}"></label><label>Total (USD)<input name="amount" type="text" inputmode="decimal" required placeholder="0.00" value="${record ? (record.cents / 100).toFixed(2) : ""}"></label></div><label>Categoría<select name="category">${categories.map((c) => `<option value="${c}" ${record?.category === c ? "selected" : ""}>${categoryLabel(c)}</option>`).join("")}</select></label><div class="field-hint">En Aplicable IVA, ingresa el valor sin impuestos.</div><label>Detalle<textarea name="detail" rows="3" maxlength="2000" placeholder="Proveedor o descripción del gasto">${escape(record?.detail ?? "")}</textarea></label><p class="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="button secondary" id="cancel">Cancelar</button><button class="button primary" type="submit">${icon("check")} Guardar registro</button></div></form>`,
+    `<span class="dialog-icon">${icon("receipt")}</span><h2>${record ? "Editar registro" : "Un nuevo registro"}</h2><form id="record-form"><label>Número de factura<input name="number" required maxlength="100" placeholder="001-001-000000001" value="${escape(record?.number ?? "")}"></label><div class="form-row"><label>Mes de emisión<input type="month" name="month" required value="${record?.month ?? month}"></label><label>Total (USD)<input name="amount" type="text" inputmode="decimal" required placeholder="0.00" value="${record ? (record.cents / 100).toFixed(2) : ""}"></label></div><label>Categoría<select name="category">${categories.map((c) => `<option value="${c}" ${record?.category === c ? "selected" : ""}>${categoryLabel(c)}</option>`).join("")}</select></label><div class="field-hint">En Aplicable IVA, ingresa el valor sin impuestos.</div><label>Detalle<textarea name="detail" rows="3" maxlength="2000" placeholder="Proveedor o descripción del gasto">${escape(record?.detail ?? "")}</textarea></label><p class="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="button secondary" id="cancel">Cancelar</button><button class="button primary" type="submit">${icon("check")} Guardar registro</button></div></form>`,
   );
   document
     .querySelector("#cancel")!
@@ -434,7 +441,7 @@ function openMonthDialog() {
     render();
   };
   showModal(
-    `<span class="dialog-icon">${icon("calendar")}</span><h2>Abrir un mes</h2><p class="dialog-description">Elige el mes que quieres revisar. Si todavía no tiene facturas, se abre vacío y listo para llenarlo.</p><div class="picker-head"><button type="button" class="icon-button flip" id="prev-year" aria-label="Año anterior">${icon("chevron")}</button><strong id="picker-year" aria-live="polite">${shown}</strong><button type="button" class="icon-button" id="next-year" aria-label="Año siguiente">${icon("chevron")}</button></div><div class="month-grid" id="month-grid"></div><button type="button" class="button secondary" id="this-month">${icon("calendar")} Ir al mes actual</button>`,
+    `<span class="dialog-icon">${icon("calendar")}</span><h2>Abrir un mes</h2><div class="picker-head"><button type="button" class="icon-button flip" id="prev-year" aria-label="Año anterior">${icon("chevron")}</button><strong id="picker-year" aria-live="polite">${shown}</strong><button type="button" class="icon-button" id="next-year" aria-label="Año siguiente">${icon("chevron")}</button></div><div class="month-grid" id="month-grid"></div><button type="button" class="button secondary" id="this-month">${icon("calendar")} Ir al mes actual</button>`,
   );
   const grid = modal.querySelector<HTMLDivElement>("#month-grid")!;
   const draw = () => {
@@ -498,7 +505,7 @@ function confirmDeleteMonth(targetMonth: string) {
     (key) => key.split("|")[0] === targetMonth,
   );
   showModal(
-    `<span class="dialog-icon">${icon("trash")}</span><h2>¿Eliminar ${escape(monthName(targetMonth))}?</h2><p class="dialog-description">Se eliminarán todos los registros de este mes, de las tres categorías, aunque tengas una búsqueda o un filtro activo.</p><div class="month-delete-summary"><strong>${entries.length} registros</strong><span>Total registrado: ${money(entries.reduce((sum, r) => sum + r.cents, 0))}</span></div>${edited.length ? `<p class="field-hint">También se borrarán ${edited.length} ${edited.length === 1 ? "total editado a mano" : "totales editados a mano"} de este mes.</p>` : ""}<p class="field-hint">Esta acción no se puede deshacer. Podrás recuperar los registros si tienes una copia de seguridad anterior.</p><p class="form-error" role="alert"></p><div class="dialog-actions"><button class="button secondary" id="cancel-month-delete">Conservar mes</button><button class="button danger" id="confirm-month-delete">Eliminar mes y registros</button></div>`,
+    `<span class="dialog-icon">${icon("trash")}</span><h2>¿Eliminar ${escape(monthName(targetMonth))}?</h2><p class="dialog-description">Se borrarán todos los registros de este mes, de las tres categorías.</p><div class="month-delete-summary"><strong>${entries.length} registros</strong><span>Total registrado: ${money(entries.reduce((sum, r) => sum + r.cents, 0))}</span></div>${edited.length ? `<p class="field-hint">También se borrarán ${edited.length} ${edited.length === 1 ? "total editado a mano" : "totales editados a mano"} de este mes.</p>` : ""}<p class="field-hint">No se puede deshacer.</p><p class="form-error" role="alert"></p><div class="dialog-actions"><button class="button secondary" id="cancel-month-delete">Conservar mes</button><button class="button danger" id="confirm-month-delete">Eliminar mes y registros</button></div>`,
   );
   const cancel = modal.querySelector<HTMLButtonElement>(
     "#cancel-month-delete",
@@ -705,6 +712,43 @@ function rememberIdentity(next: { cedula: string; ruc: string }) {
 }
 
 let identity: { cedula: string; ruc: string } | null = null;
+let taxProfile: TaxProfile = asProfile(undefined);
+// Deadlines the user marked as filed, by key (e.g. "iva-2026-11").
+let filed: string[] = [];
+
+content.addEventListener("change", (event) => {
+  const form = (event.target as HTMLElement).closest<HTMLFormElement>("#tax-profile");
+  if (!form) return;
+  const data = new FormData(form);
+  taxProfile = asProfile({
+    iva: data.get("iva"),
+    rimpe: data.get("rimpe") === "on",
+    notice: data.get("notice"),
+  });
+  void writeSetting("taxProfile", taxProfile);
+  render();
+  toast("Recordatorios actualizados.");
+});
+// On opening Lila: a popup with the SRI deadlines that are close.
+function showDueAlerts() {
+  if (!identity?.cedula) return;
+  const due = dueAlerts(taxProfile, identity.cedula, filed);
+  if (!due.length) return;
+  showModal(alertsDialog({ icon, escape }, due));
+  modal.querySelector<HTMLButtonElement>("#alerts-ok")!.focus();
+}
+modal.addEventListener("click", (event) => {
+  const target = event.target as HTMLElement;
+  if (target.closest("#alerts-ok")) return modal.close();
+  const done = target.closest<HTMLElement>("[data-filed]");
+  if (!done) return;
+  filed = [...filed, done.dataset.filed!].slice(-60);
+  void writeSetting("filedDeadlines", filed);
+  done.closest("li")!.remove();
+  if (!modal.querySelector(".alert-list li")) modal.close();
+  if (view === "recurring") render();
+  toast("Marcado como declarado.");
+});
 
 function knownIdentity() {
   const seen = new Map<string, number>();
@@ -738,7 +782,7 @@ content.addEventListener("submit", (event) => {
   toast("Listo. Lila ya sabe qué facturas están a tu nombre.");
 });
 function renderBackup() {
-  content.innerHTML = `<div class="page-heading"><div><h1>Copias de seguridad<span class="heading-dot">.</span></h1><p>Guarda una copia hoy. Retoma con tranquilidad mañana.</p></div></div><div class="backup-grid"><article class="backup-card"><span class="dialog-icon">${icon("download")}</span><h2>Descargar mis datos</h2><p>Guarda todas tus facturas en un archivo JSON. Incluye todos los meses, categorías y la configuración de gastos recurrentes.</p><div class="backup-meta">${records.length} registros · ${new Set(records.map((r) => r.month)).size} meses · ${templates.length} recurrentes</div><button class="button primary" id="download-backup">${icon("download")} Descargar copia</button></article><article class="backup-card" data-drop="backup"><span class="dialog-icon">${icon("upload")}</span><h2>Recuperar una copia</h2><p>Selecciona una copia de Lila para añadir sus registros a este navegador. Las facturas repetidas se omiten.</p><div class="backup-meta">Archivo .json · Vista previa antes de guardar</div><button class="button secondary" id="restore-backup">${icon("upload")} Seleccionar copia</button></article></div><div class="storage-explainer">${icon("shield")}<div><h3>Tus datos se guardan en este navegador</h3><p>Lila usa IndexedDB en tu dispositivo. Si cambias de navegador, borras los datos del sitio o usas una ventana privada, necesitarás una copia para recuperar tu información. Descarga una copia con regularidad y guárdala en un lugar seguro.</p></div></div>`;
+  content.innerHTML = `<div class="page-heading"><div><h1>Copias de seguridad<span class="heading-dot">.</span></h1></div></div><div class="backup-grid"><article class="backup-card"><span class="dialog-icon">${icon("download")}</span><h2>Descargar mis datos</h2><p>Todas tus facturas y recurrentes en un archivo.</p><div class="backup-meta">${records.length} registros · ${new Set(records.map((r) => r.month)).size} meses · ${templates.length} recurrentes</div><button class="button primary" id="download-backup">${icon("download")} Descargar copia</button></article><article class="backup-card" data-drop="backup"><span class="dialog-icon">${icon("upload")}</span><h2>Recuperar una copia</h2><p>Añade los registros de una copia. Las repetidas se omiten.</p><div class="backup-meta">Archivo .json · Vista previa antes de guardar</div><button class="button secondary" id="restore-backup">${icon("upload")} Seleccionar copia</button></article></div><div class="storage-explainer">${icon("shield")}<div><h3>Tus datos se guardan en este navegador</h3><p>Si cambias de navegador o borras sus datos, necesitarás una copia para recuperarlos.</p></div></div>`;
   document
     .querySelector("#download-backup")!
     .addEventListener("click", exportBackup);
@@ -924,10 +968,15 @@ try {
     allRecurring(),
     readSetting("identity"),
     readOverrides(),
+    readSetting("taxProfile"),
+    readSetting("filedDeadlines"),
   ]);
+  taxProfile = asProfile(saved[4]);
+  filed = Array.isArray(saved[5]) ? saved[5].filter((k) => typeof k === "string") : [];
   [records, templates, overrides] = [saved[0], saved[1], saved[3]];
   identity = asIdentity((saved[2] as { cedula?: unknown } | undefined)?.cedula);
   render();
+  showDueAlerts();
 } catch (e) {
   content.innerHTML = `<div class="empty"><h1>No pudimos abrir tus datos</h1><p>Verifica que este navegador permita el almacenamiento local y vuelve a cargar la página.</p><p>${escape(readableError(e))}</p><button class="button primary" id="reload">Reintentar</button></div>`;
   document

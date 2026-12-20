@@ -90,6 +90,10 @@ Open **Configuración** in the sidebar to manage global templates, alongside you
 
 In **Mis facturas**, select a month and choose **Añadir al mes** in its recurring-expenses row. Select the templates to use, enter the actual invoice numbers, adjust amounts if necessary, and confirm the batch. Invoice numbers are intentionally not fabricated or reused across months. Unchecked templates remain available for later. Generation is explicit; opening a month does not create invoices automatically.
 
+## SRI deadlines
+
+In **Configuración → Plazos del SRI**, choose whether VAT is filed monthly or every six months and whether you are RIMPE Emprendedor. Lila derives each due date from the ninth digit of the saved cédula (1 → day 10, 2 → 12 … 9 → 26, 0 → 28), moving weekend dates to Monday; national holidays are not included. Covered: VAT (monthly, or January and July), the personal expenses annex (February) and income tax (March, or May for RIMPE). Each time Lila opens, a popup lists the deadlines due within the chosen notice (3 to 30 days, 10 by default), or missed in the last seven, until they are marked **Ya lo declaré**.
+
 A template can be applied once per month, enforced by a unique IndexedDB index in addition to invoice-number checks. Editing the invoice number keeps its recurrence link. Deleting the generated invoice or its entire month makes the template available again for that month. Editing a generated invoice's emission month moves its recurrence link to the new month, provided that template has not already been used there.
 
 ## Storage and backups
