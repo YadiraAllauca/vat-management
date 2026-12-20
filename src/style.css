@@ -3069,3 +3069,42 @@ form select.row-select {
 #modal .install-steps li + li {
   margin-top: 8px;
 }
+
+/* Marking a deadline as filed, right in the list. */
+.deadline-list .deadline-done {
+  margin-left: 4px;
+}
+.filed-on {
+  flex-shrink: 0;
+  gap: 5px;
+  margin-left: 4px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #e6f2ec;
+  color: #3a6f57;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.filed-on:hover {
+  border-color: #b9d8c8;
+}
+.filed-on svg {
+  width: 13px;
+  height: 13px;
+}
+.deadline-list .is-filed .row-label strong,
+.deadline-list .is-filed .deadline-date {
+  color: #a59cb0;
+}
+.deadline-list .deadline-done,
+.deadline-list .filed-on {
+  min-width: 110px;
+  justify-content: center;
+}
+@media (max-width: 760px) {
+  .deadline-list .deadline-done,
+  .deadline-list .filed-on {
+    min-width: 0;
+  }
+}

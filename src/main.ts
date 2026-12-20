@@ -763,6 +763,17 @@ function showDueAlerts() {
   modal.querySelector<HTMLButtonElement>("#alerts-ok")!.focus();
 }
 content.addEventListener("click", (event) => {
+  const toggle = (event.target as HTMLElement).closest<HTMLElement>("[data-toggle-filed]");
+  if (!toggle) return;
+  const key = toggle.dataset.toggleFiled!;
+  const done = filed.includes(key);
+  filed = done ? filed.filter((k) => k !== key) : [...filed, key].slice(-60);
+  void writeSetting("filedDeadlines", filed);
+  syncExtension();
+  render();
+  toast(done ? "Marcado como pendiente." : "Marcado como declarado.");
+});
+content.addEventListener("click", (event) => {
   if (!(event.target as HTMLElement).closest("#get-extension")) return;
   // The link downloads the ZIP; the dialog explains what to do with it.
   showModal(extensionSteps({ icon, escape }));

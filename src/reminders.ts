@@ -65,7 +65,7 @@ export function taxControls(profile: TaxProfile) {
 
 // The next deadline first, with its date leaf, then the three after it.
 export function deadlinesPanel(
-  { escape }: Html,
+  { icon, escape }: Html,
   profile: TaxProfile,
   cedula: string | undefined,
   filed: string[],
@@ -74,16 +74,27 @@ export function deadlinesPanel(
   const head = `<h2 class="block-title">Plazos del SRI</h2>`;
   if (!cedula)
     return `<section class="settings-block">${head}<div class="settings-list"><div class="setting-row row-empty">Guarda tu cédula para ver tus plazos.</div></div></section>`;
+  // Coming deadlines, filed or not, plus any missed this past week and still
+  // pending. The first pending one leads, with its date leaf.
   const list = upcoming(profile, cedula, today)
-    .filter((d) => daysBetween(today, d.due) >= 0 && !filed.includes(d.key))
-    .slice(0, 4);
-  return `<section class="settings-block">${head}<ol class="settings-list deadline-list">${list
-    .map((d, i) => {
+    .filter((d) => {
       const left = daysBetween(today, d.due);
+      return left >= 0 || (left >= -7 && !filed.includes(d.key));
+    })
+    .slice(0, 4);
+  const lead = list.find((d) => !filed.includes(d.key))?.key;
+  const toggle = (d: Deadline, done: boolean) =>
+    done
+      ? `<button class="filed-on" data-toggle-filed="${escape(d.key)}" title="Marcar como pendiente" aria-label="${escape(d.title)}: declarado. Marcar como pendiente">${icon("check")} Declarado</button>`
+      : `<button class="deadline-done" data-toggle-filed="${escape(d.key)}" aria-label="Marcar ${escape(d.title)} como declarado">${icon("check")} Ya lo declaré</button>`;
+  return `<section class="settings-block">${head}<ol class="settings-list deadline-list">${list
+    .map((d) => {
+      const left = daysBetween(today, d.due);
+      const done = filed.includes(d.key);
       const [, m, day] = d.due.split("-").map(Number);
-      return i === 0
-        ? `<li class="setting-row deadline-next tone-${tone(left)}">${leaf(d.due, "small")}<span class="row-label"><strong>${escape(d.title)}</strong><small>${longDate(d.due)}</small></span><span class="due-pill">${when(left)}</span></li>`
-        : `<li class="setting-row"><span class="deadline-date">${day} ${SHORT_MONTHS[m - 1]}</span><span class="row-label"><strong>${escape(d.title)}</strong></span><span class="deadline-left">en ${left} días</span></li>`;
+      return d.key === lead
+        ? `<li class="setting-row deadline-next tone-${tone(left)}">${leaf(d.due)}<span class="row-label"><strong>${escape(d.title)}</strong><small>${longDate(d.due)}</small></span><span class="due-pill">${when(left)}</span>${toggle(d, done)}</li>`
+        : `<li class="setting-row ${done ? "is-filed" : ""}"><span class="deadline-date">${day} ${SHORT_MONTHS[m - 1]}</span><span class="row-label"><strong>${escape(d.title)}</strong></span>${done ? "" : `<span class="deadline-left">${left < 0 ? when(left) : `en ${left} días`}</span>`}${toggle(d, done)}</li>`;
     })
     .join("")}</ol></section>`;
 }
