@@ -3025,3 +3025,46 @@ form select.row-select {
   padding: 8px 32px 8px 12px;
   font-size: 12.5px;
 }
+
+.status-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #e6f2ec;
+  color: #3a6f57;
+  font-size: 12px;
+  font-weight: 650;
+}
+.status-on svg {
+  width: 13px;
+  height: 13px;
+}
+.install-steps {
+  margin: 14px 0 6px;
+  padding-left: 20px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #4d3a68;
+}
+.install-steps li + li {
+  margin-top: 6px;
+}
+.install-steps code {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #f3eefa;
+  font-size: 12px;
+}
+.install-steps .link-button {
+  font-size: 12px;
+}
+#modal .install-steps li {
+  margin: 0;
+  padding: 0;
+}
+#modal .install-steps li + li {
+  margin-top: 8px;
+}

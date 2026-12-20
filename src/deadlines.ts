@@ -12,7 +12,7 @@ export interface TaxProfile {
   // How many days before a deadline Lila starts warning.
   notice: number;
 }
-export const noticeChoices = [3, 5, 7, 10, 15, 30];
+export const noticeChoices = [3, 5, 7, 10, 15];
 export const defaultProfile: TaxProfile = { iva: "mensual", rimpe: false, notice: 10 };
 
 export function asProfile(value: unknown): TaxProfile {
@@ -50,10 +50,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const iso = (d: Date) =>
   `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 
+// Ninth digit 1 → day 10, 2 → 12 … 9 → 26, 0 → 28.
+export const dayForDigit = (digit: number) => (digit === 0 ? 28 : 8 + 2 * digit);
+
 export function dueDay(cedula: string) {
   if (!/^\d{10}/.test(cedula)) throw new Error("La cédula tiene diez dígitos.");
-  const digit = Number(cedula[8]);
-  return digit === 0 ? 28 : 8 + 2 * digit;
+  return dayForDigit(Number(cedula[8]));
 }
 
 // The day itself, or the Monday after when it is a Saturday or Sunday.
@@ -111,7 +113,15 @@ export function deadlines(
   fromMonth: string,
   months = 12,
 ): Deadline[] {
-  const day = dueDay(cedula);
+  return deadlinesOnDay(profile, dueDay(cedula), fromMonth, months);
+}
+
+export function deadlinesOnDay(
+  profile: TaxProfile,
+  day: number,
+  fromMonth: string,
+  months = 12,
+): Deadline[] {
   const [fy, fm] = fromMonth.split("-").map(Number);
   const out: Deadline[] = [];
   for (let i = 0; i < months; i++) {
@@ -140,4 +150,34 @@ const WEEKDAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes
 export function longDate(date: string) {
   const [y, m, d] = date.split("-").map(Number);
   return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d} de ${MONTHS[m - 1]}`;
+}
+
+// ---- Browser extension ----
+
+// What Lila hands to the extension: the ninth digit only, never the cédula.
+export interface SyncedSettings extends TaxProfile {
+  digit: number;
+  filed: string[];
+}
+
+export function asSynced(value: unknown): SyncedSettings | null {
+  const v = value as Record<string, unknown> | null | undefined;
+  const digit = Number(v?.digit);
+  if (!v || v.digit === null || !Number.isInteger(digit) || digit < 0 || digit > 9) return null;
+  const filed = Array.isArray(v.filed)
+    ? v.filed.filter((k): k is string => typeof k === "string").slice(-60)
+    : [];
+  return { ...asProfile(v), digit, filed };
+}
+
+// The deadlines to notify today, with the days left.
+export function alertsForDigit(settings: SyncedSettings, today: string) {
+  const [y, m] = today.split("-").map(Number);
+  const from = m === 1 ? `${y - 1}-12` : `${y}-${pad(m - 1)}`;
+  return alertsFor(
+    deadlinesOnDay(settings, dayForDigit(settings.digit), from, 3),
+    today,
+    settings.filed,
+    settings.notice,
+  ).map((d) => ({ ...d, left: daysBetween(today, d.due) }));
 }

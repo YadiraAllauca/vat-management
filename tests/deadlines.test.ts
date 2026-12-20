@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   alertsFor,
+  alertsForDigit,
+  asSynced,
   asProfile,
   deadlines,
   dueDay,
@@ -72,7 +74,20 @@ test("the warning window is the user's choice, 10 days by default", () => {
   assert.equal(asProfile(undefined).notice, 10);
   assert.equal(asProfile({ notice: "3" }).notice, 3);
   assert.equal(asProfile({ notice: 4 }).notice, 10); // not one of the choices
+  assert.equal(asProfile({ notice: 30 }).notice, 10); // no longer offered
   const list = deadlines(asProfile({}), digit(7), "2026-11", 2); // Nov VAT due Dec 22
   assert.deepEqual(alertsFor(list, "2026-12-12", [], 10).map((d) => d.key), ["iva-2026-11"]);
   assert.deepEqual(alertsFor(list, "2026-12-12", [], 5), []);
+});
+
+test("extension: settings synced from Lila, alerts by digit", () => {
+  assert.equal(asSynced(null), null);
+  assert.equal(asSynced({ digit: 12 }), null);
+  const s = asSynced({ digit: 7, iva: "mensual", notice: 5, filed: ["x", 3] })!;
+  assert.deepEqual(s.filed, ["x"]);
+  assert.deepEqual(alertsForDigit(s, "2026-12-16"), []); // 6 days before
+  const [due] = alertsForDigit(s, "2026-12-17");
+  assert.equal(due.key, "iva-2026-11");
+  assert.equal(due.left, 5);
+  assert.deepEqual(alertsForDigit({ ...s, filed: ["iva-2026-11"] }, "2026-12-20"), []);
 });

@@ -92,9 +92,21 @@ In **Mis facturas**, select a month and choose **Añadir al mes** in its recurri
 
 ## SRI deadlines
 
-In **Configuración → Plazos del SRI**, choose whether VAT is filed monthly or every six months and whether you are RIMPE Emprendedor. Lila derives each due date from the ninth digit of the saved cédula (1 → day 10, 2 → 12 … 9 → 26, 0 → 28), moving weekend dates to Monday; national holidays are not included. Covered: VAT (monthly, or January and July), the personal expenses annex (February) and income tax (March, or May for RIMPE). Each time Lila opens, a popup lists the deadlines due within the chosen notice (3 to 30 days, 10 by default), or missed in the last seven, until they are marked **Ya lo declaré**.
+In **Configuración → Plazos del SRI**, choose whether VAT is filed monthly or every six months and whether you are RIMPE Emprendedor. Lila derives each due date from the ninth digit of the saved cédula (1 → day 10, 2 → 12 … 9 → 26, 0 → 28), moving weekend dates to Monday; national holidays are not included. Covered: VAT (monthly, or January and July), the personal expenses annex (February) and income tax (March, or May for RIMPE). Each time Lila opens, a popup lists the deadlines due within the chosen notice (3 to 15 days, 10 by default), or missed in the last seven, until they are marked **Ya lo declaré**.
 
 A template can be applied once per month, enforced by a unique IndexedDB index in addition to invoice-number checks. Editing the invoice number keeps its recurrence link. Deleting the generated invoice or its entire month makes the template available again for that month. Editing a generated invoice's emission month moves its recurrence link to the new month, provided that template has not already been used there.
+
+### Browser extension (optional)
+
+The extension in `extension/` notifies the same deadlines without opening Lila: every time Chrome starts and on clicking its icon, plus a check every six hours that notifies each deadline at most once a day; clicking the notification opens Lila. It needs no setup of its own: whenever Lila is open, it hands the extension the ninth digit of the cédula (never the cédula itself), how VAT is filed, the notice days and what is marked **Ya lo declaré**.
+
+`npm run build` also packs it as `lila-extension.zip`, which Lila serves. To install, no repository needed:
+
+1. In Lila, **Configuración → Notificaciones del navegador → Descargar**, and unzip the file.
+2. In Chrome, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the `lila-extension` folder.
+3. Reload Lila. The row then shows **Activa**.
+
+Lila is recognised on `localhost`, `127.0.0.1` and `*.vercel.app`. For a custom domain, add it to `content_scripts.matches` in `extension/manifest.json` and rebuild.
 
 ## Storage and backups
 

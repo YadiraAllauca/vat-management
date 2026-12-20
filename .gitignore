@@ -1,5 +1,7 @@
 node_modules/
 dist/
+extension/dist/
+public/lila-extension.zip
 .playwright-cli/
 test-results/
 *.log

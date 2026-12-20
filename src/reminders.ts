@@ -87,3 +87,16 @@ export function deadlinesPanel(
     })
     .join("")}</ol></section>`;
 }
+
+// Browser notifications, through the extension: they arrive without opening Lila.
+export function extensionSection({ icon }: Html, installed: boolean) {
+  return `<section class="settings-block"><h2 class="block-title">Notificaciones del navegador</h2><div class="settings-list"><div class="setting-row"><span class="row-label"><strong>Extensión de Lila</strong><small>${installed ? "Te avisa al abrir Chrome, aunque no entres a Lila" : "Para Chrome, Edge o Brave"}</small></span>${
+    installed
+      ? `<span class="status-on">${icon("check")} Activa</span>`
+      : `<a class="button secondary" id="get-extension" href="/lila-extension.zip" download>${icon("download")} Descargar</a>`
+  }</div></div></section>`;
+}
+
+export function extensionSteps({ icon }: Html) {
+  return `<span class="dialog-icon">${icon("download")}</span><h2>Instala la extensión</h2><ol class="install-steps"><li>Descomprime <b>lila-extension.zip</b>.</li><li>Abre <code>chrome://extensions</code> <button type="button" class="link-button" id="copy-extensions-url">copiar</button>, activa <b>Modo de desarrollador</b> y pulsa <b>Cargar descomprimida</b>.</li><li>Elige la carpeta <b>lila-extension</b> y recarga esta página.</li></ol><div class="dialog-actions"><button class="button primary" id="steps-ok">Listo</button></div>`;
+}

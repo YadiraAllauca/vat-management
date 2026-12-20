@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && npm run build:extension && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --experimental-strip-types --test --test-isolation=none tests/*.test.ts"
+    "test": "node --experimental-strip-types --test --test-isolation=none tests/*.test.ts",
+    "build:extension": "esbuild extension/background.ts extension/sync.ts --bundle --format=iife --target=chrome120 --outdir=extension/dist --log-level=warning && cp extension/manifest.json extension/icon-128.png extension/dist/ && node scripts/zip-extension.mjs"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "fake-indexeddb": "6.2.6",
     "typescript": "5.9.3",
     "vite": "7.3.6"

@@ -34,7 +34,14 @@ import {
 } from "./recurring.ts";
 import { renderSummaryPage, currentYear } from "./summary.ts";
 import { asProfile, type TaxProfile } from "./deadlines.ts";
-import { alertsDialog, deadlinesPanel, dueAlerts, taxControls } from "./reminders.ts";
+import {
+  alertsDialog,
+  deadlinesPanel,
+  dueAlerts,
+  extensionSection,
+  extensionSteps,
+  taxControls,
+} from "./reminders.ts";
 
 const paths: Record<string, string> = {
   calendar:
@@ -228,7 +235,12 @@ function render() {
   if (view === "recurring") {
     return renderRecurringPage(recurringUI(), templates, identity, {
       profile: taxControls(taxProfile),
-      deadlines: deadlinesPanel({ icon, escape }, taxProfile, identity?.cedula, filed),
+      deadlines:
+        deadlinesPanel({ icon, escape }, taxProfile, identity?.cedula, filed) +
+        extensionSection(
+          { icon, escape },
+          document.documentElement.dataset.lilaExtension === "on",
+        ),
     });
   }
   if (view === "backup") return renderBackup();
@@ -709,6 +721,7 @@ const asIdentity = (cedula: unknown) =>
 function rememberIdentity(next: { cedula: string; ruc: string }) {
   identity = next;
   void writeSetting("identity", { cedula: next.cedula });
+  syncExtension();
 }
 
 let identity: { cedula: string; ruc: string } | null = null;
@@ -726,9 +739,21 @@ content.addEventListener("change", (event) => {
     notice: data.get("notice"),
   });
   void writeSetting("taxProfile", taxProfile);
+  syncExtension();
   render();
   toast("Recordatorios actualizados.");
 });
+// The Lila extension, if installed, reads these to notify deadlines with
+// Lila closed. Only the ninth digit leaves the page, never the cédula.
+function syncExtension() {
+  const data = identity?.cedula
+    ? { digit: Number(identity.cedula[8]), ...taxProfile, filed }
+    : null;
+  if (data) localStorage.setItem("lila-sri", JSON.stringify(data));
+  else localStorage.removeItem("lila-sri");
+  window.postMessage({ source: "lila", type: "sri-settings", data }, location.origin);
+}
+
 // On opening Lila: a popup with the SRI deadlines that are close.
 function showDueAlerts() {
   if (!identity?.cedula) return;
@@ -737,13 +762,27 @@ function showDueAlerts() {
   showModal(alertsDialog({ icon, escape }, due));
   modal.querySelector<HTMLButtonElement>("#alerts-ok")!.focus();
 }
+content.addEventListener("click", (event) => {
+  if (!(event.target as HTMLElement).closest("#get-extension")) return;
+  // The link downloads the ZIP; the dialog explains what to do with it.
+  showModal(extensionSteps({ icon, escape }));
+});
+document.addEventListener("lila-extension", () => {
+  if (view === "recurring") render();
+});
 modal.addEventListener("click", (event) => {
   const target = event.target as HTMLElement;
-  if (target.closest("#alerts-ok")) return modal.close();
+  if (target.closest("#alerts-ok, #steps-ok")) return modal.close();
+  if (target.closest("#copy-extensions-url"))
+    return void navigator.clipboard.writeText("chrome://extensions").then(
+      () => toast("Copiado. Pégalo en la barra de direcciones."),
+      () => toast("No se pudo copiar.", true),
+    );
   const done = target.closest<HTMLElement>("[data-filed]");
   if (!done) return;
   filed = [...filed, done.dataset.filed!].slice(-60);
   void writeSetting("filedDeadlines", filed);
+  syncExtension();
   done.closest("li")!.remove();
   if (!modal.querySelector(".alert-list li")) modal.close();
   if (view === "recurring") render();
@@ -976,6 +1015,7 @@ try {
   [records, templates, overrides] = [saved[0], saved[1], saved[3]];
   identity = asIdentity((saved[2] as { cedula?: unknown } | undefined)?.cedula);
   render();
+  syncExtension();
   showDueAlerts();
 } catch (e) {
   content.innerHTML = `<div class="empty"><h1>No pudimos abrir tus datos</h1><p>Verifica que este navegador permita el almacenamiento local y vuelve a cargar la página.</p><p>${escape(readableError(e))}</p><button class="button primary" id="reload">Reintentar</button></div>`;
