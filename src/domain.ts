@@ -4,6 +4,13 @@ export const categories = [
   "GASTOS PERSONALES",
 ] as const;
 export type Category = (typeof categories)[number];
+// How each category reads on screen; the stored value stays as the SRI writes it.
+export const categoryLabel = (category: Category) =>
+  ({
+    "APLICABLE IVA": "Aplicable IVA",
+    "ACTIVIDADES SIN IVA": "Actividades sin IVA",
+    "GASTOS PERSONALES": "Gastos personales",
+  })[category];
 export interface Invoice {
   id: string;
   number: string;

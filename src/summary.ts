@@ -16,6 +16,7 @@ export interface SummaryUI {
   onYear: (year: string) => void;
 }
 const labels = ["Aplicable IVA", "Actividades sin IVA", "Gastos personales"];
+const hints = ["Base sin impuestos", "Total registrado", "Importe total"];
 const monthOnly = (month: string) =>
   new Intl.DateTimeFormat("es", { month: "long", timeZone: "UTC" }).format(
     new Date(`${month}-01T12:00:00Z`),
@@ -57,7 +58,7 @@ export function renderSummaryPage(
   content.innerHTML = `<div class="page-heading"><div><h1>Resumen anual<span class="heading-dot">.</span></h1><p>Cada mes, cada semestre y el año completo.</p></div><div class="heading-actions"><label class="month-picker">Año <select id="summary-year" aria-label="Año del resumen">${years.map((y) => `<option value="${y}" ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select></label></div></div><section class="stats" aria-label="Totales del año ${year}">${categories
     .map(
       (c, i) =>
-        `<article class="stat stat-${i} ${summary.annual.edited.includes(c) ? "stat-edited" : ""}"><div class="stat-top"><span>${labels[i]}</span><span class="stat-icon">${icon(["receipt", "chart", "heart"][i])}</span></div><strong>${money(summary.annual.totals[c])}</strong><div class="stat-bottom"><span>${summary.annual.edited.includes(c) ? "Incluye totales editados" : summary.annual.count ? `${records.filter((r) => yearOf(r.month) === year && r.category === c).length} registros` : "Sin registros"}</span><span>Año ${year}</span></div></article>`,
+        `<article class="stat stat-${i} ${summary.annual.edited.includes(c) ? "stat-edited" : ""}"><div class="stat-top"><span class="stat-title"><strong>${labels[i]}</strong><small>${hints[i]}</small></span><span class="stat-icon">${icon(["receipt", "chart", "heart"][i])}</span></div><strong>${money(summary.annual.totals[c])}</strong><div class="stat-bottom"><span>${summary.annual.edited.includes(c) ? "Incluye totales editados" : summary.annual.count ? `${((n) => `${n} ${n === 1 ? "registro" : "registros"}`)(records.filter((r) => yearOf(r.month) === year && r.category === c).length)}` : "Sin registros"}</span></div></article>`,
     )
     .join(
       "",
@@ -77,7 +78,7 @@ export function renderSummaryPage(
           )
           .join("")}${semesterRow(1)}</tbody><tfoot><tr class="summary-annual"><th scope="row"><span class="summary-period">Total del año</span><small>Enero–diciembre ${year}</small></th>${cells(summary.annual)}</tr></tfoot></table></div>`
       : `<div class="empty"><span class="empty-icon">${icon("chart")}</span><h3>Todavía no hay nada que sumar en ${year}</h3><p>Importa un informe o agrega registros en ese año<br>y aquí verás sus totales por mes, semestre y año.</p></div>`
-  }</section><div class="tip">${icon("info")}<span><strong>Semestres del calendario.</strong> El primer semestre suma de enero a junio y el segundo de julio a diciembre, en las tres categorías.</span></div>`;
+  }</section>`;
   content
     .querySelector<HTMLSelectElement>("#summary-year")!
     .addEventListener("change", (e) =>
